@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Отчеты и статистика - Библиотека</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <i class="bi bi-book"></i> Библиотека
+            </a>
+            <div class="navbar-nav">
+                <a class="nav-link" href="/">Главная</a>
+                <a class="nav-link" href="/books">Книги</a>
+                <a class="nav-link" href="/readers">Читатели</a>
+                <a class="nav-link" href="/loans">Займы</a>
+                <a class="nav-link active" href="/reports">Отчеты</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <h2 class="mb-4">
+            <i class="bi bi-graph-up"></i> Отчеты и статистика
+        </h2>
+
+        <!-- Общая статистика -->
+        <div class="row mb-5">
+            <div class="col-12">
+                <h4 class="mb-3">Общая статистика</h4>
+            </div>
+            
+            <!-- Статистика по книгам -->
+            <div class="col-md-6 col-lg-3 mb-3">
+                <div class="card text-center h-100">
+                    <div class="card-body">
+                        <i class="bi bi-book-fill text-primary" style="font-size: 2.5rem;"></i>
+                        <h5 class="card-title mt-2">Всего книг</h5>
+                        <h3 class="text-primary" th:text="${totalBooks}">0</h3>
+                        <p class="card-text">
+                            <small class="text-success">
+                                Доступно: <span th:text="${availableBooks}">0</span>
+                            </small>
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Статистика по читателям -->
+            <div class="col-md-6 col-lg-3 mb-3">
+                <div class="card text-center h-100">
+                    <div class="card-body">
+                        <i class="bi bi-people-fill text-success" style="font-size: 2.5rem;"></i>
+                        <h5 class="card-title mt-2">Всего читателей</h5>
+                        <h3 class="text-success" th:text="${totalReaders}">0</h3>
+                        <p class="card-text">
+                            <small class="text-warning">
+                                Активных: <span th:text="${activeReaders}">0</span>
+                            </small>
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Статистика по займам -->
+            <div class="col-md-6 col-lg-3 mb-3">
+                <div class="card text-center h-100">
+                    <div class="card-body">
+                        <i class="bi bi-arrow-left-right text-warning" style="font-size: 2.5rem;"></i>
+                        <h5 class="card-title mt-2">Всего займов</h5>
+                        <h3 class="text-warning" th:text="${totalLoans}">0</h3>
+                        <p class="card-text">
+                            <small class="text-info">
+                                Активных: <span th:text="${activeLoans}">0</span>
+                            </small>
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Просроченные займы -->
+            <div class="col-md-6 col-lg-3 mb-3">
+                <div class="card text-center h-100">
+                    <div class="card-body">
+                        <i class="bi bi-exclamation-triangle-fill text-danger" style="font-size: 2.5rem;"></i>
+                        <h5 class="card-title mt-2">Просроченные</h5>
+                        <h3 class="text-danger" th:text="${overdueLoans}">0</h3>
+                        <p class="card-text">
+                            <small class="text-muted">Требуют внимания</small>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Популярные книги -->
+        <div class="row">
+            <div class="col-12">
+                <h4 class="mb-3">Популярные книги</h4>
+                <div class="card">
+                    <div class="card-body">
+                        <div th:if="${#lists.isEmpty(popularBooks)}" class="text-center text-muted">
+                            <p>Данные о популярности книг пока отсутствуют</p>
+                            <small>Займы книг будут отображаться здесь</small>
+                        </div>
+                        
+                        <div th:if="${!#lists.isEmpty(popularBooks)}">
+                            <div class="table-responsive">
+                                <table class="table table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th>Место</th>
+                                            <th>Книга</th>
+                                            <th>Автор</th>
+                                            <th>Количество займов</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr th:each="bookData, iterStat : ${popularBooks}" th:if="${iterStat.index < 10}">
+                                            <td>
+                                                <span th:text="${iterStat.index + 1}" class="badge bg-primary"></span>
+                                            </td>
+                                            <td th:text="${bookData[0].title}"></td>
+                                            <td th:text="${bookData[0].author}"></td>
+                                            <td>
+                                                <span class="badge bg-success" th:text="${bookData[1]}"></span>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Быстрые действия -->
+        <div class="row mt-5">
+            <div class="col-12">
+                <h4 class="mb-3">Быстрые действия</h4>
+            </div>
+            <div class="col-md-4 mb-3">
+                <div class="card">
+                    <div class="card-body text-center">
+                        <i class="bi bi-plus-circle text-primary" style="font-size: 2rem;"></i>
+                        <h6 class="card-title mt-2">Добавить книгу</h6>
+                        <a href="/books/new" class="btn btn-primary btn-sm">Перейти</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-3">
+                <div class="card">
+                    <div class="card-body text-center">
+                        <i class="bi bi-person-plus text-success" style="font-size: 2rem;"></i>
+                        <h6 class="card-title mt-2">Зарегистрировать читателя</h6>
+                        <a href="/readers/new" class="btn btn-success btn-sm">Перейти</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-3">
+                <div class="card">
+                    <div class="card-body text-center">
+                        <i class="bi bi-arrow-right-circle text-warning" style="font-size: 2rem;"></i>
+                        <h6 class="card-title mt-2">Выдать книгу</h6>
+                        <a href="/loans/new" class="btn btn-warning btn-sm">Перейти</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Ссылки на просроченные займы -->
+        <div class="row mt-4" th:if="${overdueLoans > 0}">
+            <div class="col-12">
+                <div class="alert alert-warning">
+                    <i class="bi bi-exclamation-triangle"></i>
+                    <strong>Внимание!</strong> 
+                    Есть <span th:text="${overdueLoans}"></span> просроченных займов.
+                    <a href="/loans?filter=overdue" class="alert-link">Посмотреть список</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

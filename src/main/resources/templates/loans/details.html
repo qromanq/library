@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Детали займа - Библиотека</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand" href="/">Библиотека</a>
+            <div class="navbar-nav">
+                <a class="nav-link" href="/">Главная</a>
+                <a class="nav-link" href="/books">Книги</a>
+                <a class="nav-link" href="/readers">Читатели</a>
+                <a class="nav-link active" href="/loans">Займы</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2>Детали займа #<span th:text="${loan.id}"></span></h2>
+            <div>
+                <form th:if="${!loan.returned}" th:action="@{/loans/{id}/return(id=${loan.id})}" 
+                      method="post" class="d-inline">
+                    <button type="submit" class="btn btn-success">Вернуть книгу</button>
+                </form>
+                <a href="/loans" class="btn btn-secondary">К списку займов</a>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-8">
+                <div class="card">
+                    <div class="card-header">
+                        <h5>Информация о займе</h5>
+                    </div>
+                    <div class="card-body">
+                        <table class="table table-borderless">
+                            <tr>
+                                <th width="30%">ID займа:</th>
+                                <td th:text="${loan.id}"></td>
+                            </tr>
+                            <tr>
+                                <th>Книга:</th>
+                                <td>
+                                    <strong th:text="${loan.book.title}"></strong><br>
+                                    <small class="text-muted" th:text="${loan.book.author}"></small><br>
+                                    <small class="text-muted">ISBN: <span th:text="${loan.book.isbn}"></span></small>
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>Читатель:</th>
+                                <td>
+                                    <strong th:text="${loan.reader.fullName}"></strong><br>
+                                    <small class="text-muted">Карта: <span th:text="${loan.reader.libraryCardNumber}"></span></small>
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>Дата займа:</th>
+                                <td th:text="${#temporals.format(loan.loanDate, 'dd.MM.yyyy')}"></td>
+                            </tr>
+                            <tr>
+                                <th>Срок возврата:</th>
+                                <td th:text="${#temporals.format(loan.dueDate, 'dd.MM.yyyy')}" 
+                                    th:class="${loan.overdue ? 'text-danger fw-bold' : ''}"></td>
+                            </tr>
+                            <tr>
+                                <th>Дата возврата:</th>
+                                <td>
+                                    <span th:if="${loan.returnDate != null}" th:text="${#temporals.format(loan.returnDate, 'dd.MM.yyyy')}"></span>
+                                    <span th:if="${loan.returnDate == null}" class="text-muted">Не возвращена</span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>Статус:</th>
+                                <td>
+                                    <span th:if="${loan.returned}" class="badge bg-success fs-6">Возвращена</span>
+                                    <span th:if="${!loan.returned and loan.overdue}" class="badge bg-danger fs-6">
+                                        Просрочена на <span th:text="${loan.overdueDays}"></span> дн.
+                                    </span>
+                                    <span th:if="${!loan.returned and !loan.overdue}" class="badge bg-warning fs-6">Активна</span>
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h6>Быстрые действия</h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-grid gap-2">
+                            <a th:href="@{/books/{id}(id=${loan.book.id})}" class="btn btn-outline-primary">Детали книги</a>
+                            <a th:href="@{/readers/{id}(id=${loan.reader.id})}" class="btn btn-outline-success">Профиль читателя</a>
+                            <a th:href="@{/loans/reader/{id}(id=${loan.reader.id})}" class="btn btn-outline-info">Все займы читателя</a>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card mt-3" th:if="${loan.overdue}">
+                    <div class="card-header bg-danger text-white">
+                        <h6 class="mb-0">⚠️ Просрочка</h6>
+                    </div>
+                    <div class="card-body">
+                        <p class="text-danger mb-1">
+                            <strong>Просрочена на <span th:text="${loan.overdueDays}"></span> дней</strong>
+                        </p>
+                        <small class="text-muted">
+                            Срок возврата истек <span th:text="${#temporals.format(loan.dueDate, 'dd.MM.yyyy')}"></span>
+                        </small>
+                    </div>
+                </div>
+                
+                <div class="card mt-3" th:if="${!loan.returned and !loan.overdue}">
+                    <div class="card-header bg-success text-white">
+                        <h6 class="mb-0">✓ В срок</h6>
+                    </div>
+                    <div class="card-body">
+                        <p class="text-success mb-1">
+                            <strong>Займ активен</strong>
+                        </p>
+                        <small class="text-muted">
+                            Осталось дней: <span th:text="${java.time.temporal.ChronoUnit.DAYS.between(T(java.time.LocalDate).now(), loan.dueDate)}"></span>
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
